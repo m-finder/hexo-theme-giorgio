@@ -1,12 +1,12 @@
 <% const info = site.data && site.data.link_info; %>
 <% if (info) { const fields = [['站点', info.name], ['链接', info.url], ['图标', info.icon], ['描述', info.description]]; const copyText = fields.map(function(field) { return field[0] + '：' + String(field[1] || ''); }).join('\n'); %>
-<section class="link-info" aria-label="我的网站信息">
+<div class="links-grid link-info-grid"><section class="link-info" aria-label="我的网站信息">
   <header class="link-info-header">
     <h2>我的网站信息</h2>
     <div class="link-info-actions"><span class="link-info-feedback" data-copy-site-status role="status" aria-live="polite"></span><button type="button" class="link-info-copy" data-copy-site-info="<%= copyText %>"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>复制信息</button></div>
   </header>
   <dl class="link-info-fields">
-    <% fields.forEach(function(field, index) { %><dt><%= field[0] %></dt><dd><% if (index === 1 || index === 2) { %><a href="<%= field[1] %>" target="_blank" rel="noopener noreferrer"><%= field[1] %></a><% } else { %><%= field[1] %><% } %></dd><% }); %>
+    <% fields.forEach(function(field, index) { %><dt><%= field[0] %></dt><dd title="<%= field[1] %>"><% if (index === 1 || index === 2) { %><a href="<%= field[1] %>" target="_blank" rel="noopener noreferrer"><%= field[1] %></a><% } else { %><%= field[1] %><% } %></dd><% }); %>
   </dl>
-</section>
+</section></div>
 <% } %>
