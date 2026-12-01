@@ -18,6 +18,7 @@
 <% } else if (p === 'tags') { %>
   <div class="tag-cloud"><% site.tags.toArray().forEach(function(tag) { %><a href="<%= url_for(tag.path) %>"># <%= tag.name %> <small><%= tag.posts.length %></small></a><% }); %></div>
 <% } else if (p === 'link' && friends !== null) { %>
+  <%- partial('_partial/link-info') %>
   <% if (page.content) { %><div class="prose"><%- page.content %></div><% } %>
   <% friends.forEach(function(group) { %>
     <% if (group.class_name || group.class_desc || group.signature) { %><header class="friend-group-heading"><h2><%= group.class_name || '友情链接' %></h2><% if (group.class_desc || group.signature) { %><p><%= group.class_desc || group.signature %></p><% } %></header><% } %>

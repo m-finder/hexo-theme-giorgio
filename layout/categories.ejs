@@ -1,27 +1,18 @@
 <%- partial('_partial/head') %><%- partial('_partial/header') %>
-<main class="wrap inner-main page-main<%= page.path && page.path.replace(/^\//, '').startsWith('gallery/') ? ' gallery-page' : (page.path && page.path.replace(/^\//, '').startsWith('projects/') ? ' projects-page' : '') %>"><header class="page-heading"><h1><%= page.title || config.title %></h1></header>
-<% const p = (page.path || '').replace(/^\//, '').replace(/index\.html$/, '').replace(/\/$/, ''); const siteData = site.data || {}; %>
-<% const albums = siteData.gallery && Array.isArray(siteData.gallery.albums) ? siteData.gallery.albums : (Array.isArray(page.albums) ? page.albums : (page.gallery && Array.isArray(page.gallery.albums) ? page.gallery.albums : null)); %>
-<% const linkGroups = Array.isArray(siteData.link) ? siteData.link : (siteData.link && Array.isArray(siteData.link.link_list) ? [siteData.link] : null); %>
-<% const pageLinkGroups = Array.isArray(page.links) ? (page.links.some(function(group) { return Array.isArray(group.link_list); }) ? page.links : [{link_list: page.links}]) : null; %>
-<% const friends = linkGroups !== null ? linkGroups : pageLinkGroups; %>
-<% if (p === 'projects') { %>
-  <%- partial('_partial/projects') %>
-<% } else if (p === 'gallery' && albums !== null) { %>
-  <div class="album-grid"><% albums.forEach(function(album) { %><a class="album-card" href="<%= url_for(album.path || album.url || '/gallery/') %>"><% if (album.cover || album.image) { %><img src="<%= url_for(album.cover || album.image) %>" alt="<%= album.title || album.name || '' %>" loading="lazy"><% } %><div><strong><%= album.title || album.name || '相册' %></strong><span><%= album.description || album.desc || '' %> ↗</span></div></a><% }); %></div>
-<% } else if (/^shuo(?:\/page\/\d+)?$/.test(p) && siteData.shuoshuo && siteData.shuoshuo.entries) { %>
-  <% const configured = Number(theme.shuoshuo && theme.shuoshuo.per_page); const perPage = Number.isInteger(configured) && configured > 0 ? configured : 20; const entries = siteData.shuoshuo.entries.slice().reverse(); const total = Math.max(1, Math.ceil(entries.length / perPage)); const current = Math.min(total, Math.max(1, Number(page.shuo_current) || Number((p.match(/\/page\/(\d+)$/) || [])[1]) || 1)); %>
-  <div class="shuo-list"><% entries.slice((current - 1) * perPage, current * perPage).forEach(function(item) { %><article class="shuo-card"><div class="shuo-meta"><img src="<%= siteData.shuoshuo.avatar || url_for(theme.profile.avatar) %>" alt="" loading="lazy"><strong><%= item.author || siteData.shuoshuo.author || config.author %></strong><time datetime="<%= giorgio_shuo_datetime(item.date) %>"><%= giorgio_shuo_date(item.date) %></time></div><div class="prose"><%- giorgio_markdown(item.content) %></div></article><% }); %></div>
-  <% if (total > 1) { %><nav class="pagination" aria-label="说说翻页"><% if (current > 1) { %><a href="<%= url_for(current === 2 ? '/shuo/' : '/shuo/page/' + (current - 1) + '/') %>" rel="prev">← 上一页</a><% } %><span><%= current %> / <%= total %></span><% if (current < total) { %><a href="<%= url_for('/shuo/page/' + (current + 1) + '/') %>" rel="next">下一页 →</a><% } %></nav><% } %>
-<% } else if (p === 'categories') { %>
-  <div class="taxonomy-grid"><% site.categories.toArray().sort(function(a,b){return b.posts.length-a.posts.length}).forEach(function(category) { %><a class="taxonomy-card" href="<%= url_for(category.path) %>"><strong><%= category.name %></strong><span><%= category.posts.length %> 篇文章 ↗</span></a><% }); %></div>
-<% } else if (p === 'tags') { %>
-  <div class="tag-cloud"><% site.tags.toArray().forEach(function(tag) { %><a href="<%= url_for(tag.path) %>"># <%= tag.name %> <small><%= tag.posts.length %></small></a><% }); %></div>
-<% } else if (p === 'link' && friends !== null) { %>
-  <% if (page.content) { %><div class="prose"><%- page.content %></div><% } %>
-  <% friends.forEach(function(group) { %>
-    <% if (group.class_name || group.class_desc || group.signature) { %><header class="friend-group-heading"><h2><%= group.class_name || '友情链接' %></h2><% if (group.class_desc || group.signature) { %><p><%= group.class_desc || group.signature %></p><% } %></header><% } %>
-    <div class="links-grid"><% (group.link_list || []).forEach(function(link) { %><a class="friend-card" href="<%= link.url || link.link %>" title="<%= link.descr || link.description || link.signature || '' %>" target="_blank" rel="noopener noreferrer"><img src="<%= link.avatar || url_for(theme.profile.avatar) %>" alt="" loading="lazy"><div><strong><%= link.name %></strong><span><%= link.descr || link.description || link.signature || '' %></span></div><b>↗</b></a><% }); %></div>
-  <% }); %>
-<% } else { %><div class="prose<%= p.startsWith('gallery/') ? ' gallery-content' : '' %>"><%- page.content %></div><% } %>
-<%- partial('_partial/ad-google', {position: 'page'}) %><%- partial('_partial/comments') %></main><%- partial('_partial/footer') %>
+<% const categories = site.categories.toArray().filter(function(category) { return category.posts.length > 0; }).sort(function(a, b) { return b.posts.length - a.posts.length || a.name.localeCompare(b.name); }); %>
+<main class="wrap inner-main taxonomy-page">
+  <header class="page-heading taxonomy-heading">
+    <div class="taxonomy-title"><h1><%= page.title || '分类' %></h1><span class="taxonomy-total"><%= categories.length %></span></div>
+  </header>
+  <div class="taxonomy-grid">
+    <% categories.forEach(function(category) { %>
+      <a class="taxonomy-card" href="<%= url_for(category.path) %>">
+        <h2 class="taxonomy-card-name"><%= category.name %></h2>
+        <span class="taxonomy-card-count"><%= category.posts.length %><small>篇</small></span>
+        <span class="taxonomy-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+      </a>
+    <% }); %>
+  </div>
+  <%- partial('_partial/ad-google', {position: 'page'}) %><%- partial('_partial/comments') %>
+</main>
+<%- partial('_partial/footer') %>

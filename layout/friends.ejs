@@ -1,0 +1,26 @@
+<%- partial('_partial/head') %><%- partial('_partial/header') %>
+<main class="wrap inner-main page-main friends-page">
+  <header class="page-heading"><h1><%= page.title %></h1></header>
+  <% const updates = site.data.friends && Array.isArray(site.data.friends.entries) ? site.data.friends.entries : []; %>
+  <% if (updates.length) { %>
+    <div class="friends-feed">
+      <% updates.forEach(function(item) { %>
+        <article class="friend-update">
+          <a href="<%= item.url %>" target="_blank" rel="noopener noreferrer">
+            <header class="friend-update-meta">
+              <span class="friend-update-avatar" aria-hidden="true"><%= Array.from(item.name || '?')[0] %><% if (item.avatar) { %><img src="<%= item.avatar %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><% } %></span>
+              <strong><%= item.name %></strong>
+              <time datetime="<%= item.updated %>" title="<%= date(item.updated, 'YYYY-MM-DD HH:mm') %>"><%= date(item.updated, 'YYYY-MM-DD') %></time>
+            </header>
+            <h2><%= item.title %></h2>
+            <% if (item.summary) { %><p><%= item.summary %></p><% } %>
+            <span class="friend-update-more">阅读原文 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </a>
+        </article>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="friends-empty">暂时还没有友链更新</div>
+  <% } %>
+  <%- partial('_partial/ad-google', {position: 'page'}) %>
+</main><%- partial('_partial/footer') %>

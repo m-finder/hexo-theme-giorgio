@@ -10,6 +10,7 @@ menu:
     项目: /projects/
     说说: /shuo/
     相册: /gallery/
+    足迹: /footprint/
     读书: /books/
     电影: /movies/
     游戏: /games/
@@ -34,6 +35,9 @@ search:
 # 说说分页。per_page 为每页显示的条数，默认 20。
 shuoshuo:
   per_page: 20
+footprints:
+  key: ''
+  security_js_code: ''
 # 首页内容。categories 留空显示最近更新；填写分类名称或 slug 则按分类显示。
 # 每项可写成分类名，或写成 {name: 分类名, limit: 条数}；limit 为非负整数。
 home:

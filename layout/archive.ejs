@@ -1,1 +1,31 @@
-<%- partial('_partial/head') %><%- partial('_partial/header') %><main class="wrap inner-main"><header class="page-heading"><span class="eyebrow">THE ARCHIVE</span><h1>时间线</h1><p>写过的文字，按时间慢慢排好。</p></header><%- partial('_partial/post-list', {posts: (page.posts || site.posts).toArray()}) %><%- partial('_partial/pagination') %></main><%- partial('_partial/footer') %>
+<%- partial('_partial/head') %><%- partial('_partial/header') %>
+<% const posts = (page.posts || site.posts).toArray(); const years = []; const yearGroups = new Map(); posts.forEach(function(post) { const year = date(post.date, 'YYYY'); if (!yearGroups.has(year)) { const group = {year: year, posts: []}; yearGroups.set(year, group); years.push(group); } yearGroups.get(year).posts.push(post); }); const current = page.current || 1; const total = page.total || 1; %>
+<main class="wrap inner-main archive-page" data-archive-page="<%= page.path %>">
+  <header class="page-heading"><h1>时间线</h1></header>
+  <div class="archive-timeline" data-archive-list>
+    <% years.forEach(function(group) { %>
+      <section class="timeline-year" data-year="<%= group.year %>" aria-label="<%= group.year %> 年文章">
+        <h2><%= group.year %></h2>
+        <div class="timeline-entries">
+          <% group.posts.forEach(function(post) { const categories = post.categories ? post.categories.toArray() : []; const postUrl = url_for(post.path); %>
+            <article class="timeline-entry" data-post-url="<%= postUrl %>">
+              <time class="timeline-date" datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'MM.DD') %></time>
+              <a class="timeline-card" href="<%= postUrl %>">
+                <div class="timeline-card-copy"><h3><%= post.title || '无题' %></h3><% if (categories.length) { %><p class="timeline-categories"><%= categories.map(function(category) { return category.name; }).join(' / ') %></p><% } %></div>
+                <span class="timeline-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+              </a>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% }); %>
+  </div>
+  <nav class="pagination archive-pagination" data-archive-pagination data-current="<%= current %>" data-total="<%= total %>" aria-label="时间线翻页">
+    <% if (page.prev_link) { %><a href="<%= url_for(page.prev_link) %>" rel="prev">← 上一页</a><% } %>
+    <span data-archive-count><%= current %> / <%= total %></span>
+    <% if (page.next_link) { %><a href="<%= url_for(page.next_link) %>" rel="next">下一页 →</a><% } %>
+  </nav>
+  <div class="archive-load-status" data-archive-status role="status" aria-live="polite" hidden></div>
+  <div data-archive-sentinel aria-hidden="true"></div>
+</main>
+<%- partial('_partial/footer') %>

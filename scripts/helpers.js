@@ -33,3 +33,16 @@ hexo.extend.helper.register('giorgio_projects', function (content) {
     return { heading: heading[0], image: image ? image[0] : '', content: body };
   });
 });
+
+hexo.extend.filter.register('after_post_render', function (data) {
+  if (!String(data.source || '').replace(/\\/g, '/').startsWith('gallery/')) return data;
+  let index = 0;
+  data.content = String(data.content || '').replace(/<img\b[^>]*>/gi, function (tag) {
+    const loading = index++ < 4 ? 'eager' : 'lazy';
+    const attributes = [];
+    if (!/\sloading\s*=/i.test(tag)) attributes.push(`loading="${loading}"`);
+    if (!/\sdecoding\s*=/i.test(tag)) attributes.push('decoding="async"');
+    return attributes.length ? tag.replace(/\s*\/?>$/, ` ${attributes.join(' ')}>`): tag;
+  });
+  return data;
+});

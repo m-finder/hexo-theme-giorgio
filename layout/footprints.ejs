@@ -1,0 +1,40 @@
+<%- partial('_partial/head') %><%- partial('_partial/header') %>
+<%
+  const footprintData = site.data.footprints || {};
+  const parseDateRange = function(value) {
+    const parts = String(value || '').trim().split(/\s+-\s+/);
+    if (parts.length > 2 || !parts[0] || (parts.length === 2 && !parts[1])) return null;
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    const start = parts[0];
+    const end = parts[1] || start;
+    if (!datePattern.test(start) || !datePattern.test(end)) return null;
+    const startDate = new Date(start + 'T00:00:00Z');
+    const endDate = new Date(end + 'T00:00:00Z');
+    if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || startDate.toISOString().slice(0, 10) !== start || endDate.toISOString().slice(0, 10) !== end || end < start) return null;
+    return {start: start, end: end};
+  };
+  const entries = (Array.isArray(footprintData.entries) ? footprintData.entries : []).filter(function(item) {
+    return item && parseDateRange(item.date) && typeof item.place === 'string' && item.place.trim();
+  }).map(function(item) {
+    const dateRange = parseDateRange(item.date);
+    const hasCoordinates = typeof item.longitude === 'number' && Number.isFinite(item.longitude) && Math.abs(item.longitude) <= 180 && typeof item.latitude === 'number' && Number.isFinite(item.latitude) && Math.abs(item.latitude) <= 90;
+    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, place: item.place.trim(), city: String(item.city || '').trim(), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || '')};
+  }).sort(function(a, b) { return b.date_start.localeCompare(a.date_start); });
+  const years = [...new Set(entries.map(function(item) { return item.date_start.slice(0, 4); }))];
+  const cities = new Set(entries.map(function(item) { return item.city; }).filter(Boolean));
+  const mapConfig = {key: String(theme.footprints && theme.footprints.key || '').trim(), securityJsCode: String(theme.footprints && theme.footprints.security_js_code || '').trim()};
+%>
+<main class="wrap inner-main page-main footprints-page" data-footprints data-config="<%= JSON.stringify(mapConfig) %>" data-entries="<%= JSON.stringify(entries) %>">
+  <header class="page-heading"><h1><%= page.title || '足迹' %></h1></header>
+  <div class="footprints-summary" aria-label="足迹统计">
+    <span><strong><%= entries.length %></strong> 处足迹</span>
+    <span><strong><%= cities.size %></strong> 座城市</span>
+    <span><strong><%= years.length %></strong> 个年份</span>
+  </div>
+  <section class="footprints-map-stage" aria-label="足迹地图">
+    <div class="footprints-map" data-footprints-map aria-label="高德地图"></div>
+    <div class="footprints-map-status" data-footprints-status role="status" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg><span><%= mapConfig.key ? '地图加载中…' : '地图尚未配置' %></span></div>
+    <noscript><div class="footprints-map-status">请启用 JavaScript 查看地图</div></noscript>
+  </section>
+  <%- partial('_partial/ad-google', {position: 'page'}) %>
+</main><%- partial('_partial/footer') %>
