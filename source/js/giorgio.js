@@ -538,7 +538,11 @@
       if (isGallery) {
         const link = image.closest('a');
         const edgeSeed = Array.from(image.currentSrc || image.src).reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, index + 1);
-        link.dataset.tornEdge = String(edgeSeed % 5 + 1);
+        const seed = edgeSeed % 2147483646;
+        const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="rough" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="3" seed="${seed}" result="rough"/><feDisplacementMap in="SourceGraphic" in2="rough" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="coarse"/><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" seed="${seed + 1}" result="fibers"/><feDisplacementMap in="coarse" in2="fibers" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="torn"/><feGaussianBlur in="torn" stdDeviation=".35"/></filter></defs><rect x="4" y="4" width="92" height="92" fill="#fff" filter="url(#rough)"/></svg>`;
+        const tornMask = `url("data:image/svg+xml,${encodeURIComponent(maskSvg)}")`;
+        link.dataset.tornEdge = 'fiber';
+        link.style.setProperty('--torn-mask', tornMask);
         const caption = image.title || image.alt || link.title;
         if (caption) link.dataset.caption = caption;
         if (!link.hasAttribute('aria-label')) link.setAttribute('aria-label', caption || `查看图片 ${index + 1}`);
