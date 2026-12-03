@@ -153,7 +153,7 @@
   function initPhotoBrushes(signal) {
     const pool = [];
     const recent = [];
-    document.querySelectorAll('.gallery-content img, .shuo-card .prose img, .article-main article .prose img').forEach(image => {
+    document.querySelectorAll('.gallery-content img, .about-page .prose img, .shuo-card .prose img, .article-main article .prose img').forEach(image => {
       if (!pool.length) pool.push(0, 1, 2, 3, 4, 5, 6, 7);
       const choices = pool.filter(brush => !recent.includes(brush));
       const brush = choices[Math.floor(Math.random() * choices.length)];

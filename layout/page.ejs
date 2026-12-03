@@ -1,5 +1,5 @@
 <%- partial('_partial/head') %><%- partial('_partial/header') %>
-<main class="wrap inner-main page-main<%= page.path && page.path.replace(/^\//, '').startsWith('gallery/') ? ' gallery-page' : (page.path && page.path.replace(/^\//, '').startsWith('projects/') ? ' projects-page' : '') %>"><header class="page-heading"><h1><%= page.title || config.title %></h1></header>
+<main class="wrap inner-main page-main<%= page.path && page.path.replace(/^\//, '').startsWith('gallery/') ? ' gallery-page' : (page.path && page.path.replace(/^\//, '').startsWith('projects/') ? ' projects-page' : (page.path && page.path.replace(/^\//, '').startsWith('about/') ? ' about-page' : '')) %>"><header class="page-heading"><h1><%= page.title || config.title %></h1></header>
 <% const p = (page.path || '').replace(/^\//, '').replace(/index\.html$/, '').replace(/\/$/, ''); const siteData = site.data || {}; %>
 <% const albums = siteData.gallery && Array.isArray(siteData.gallery.albums) ? siteData.gallery.albums : (Array.isArray(page.albums) ? page.albums : (page.gallery && Array.isArray(page.gallery.albums) ? page.gallery.albums : null)); %>
 <% const linkGroups = Array.isArray(siteData.link) ? siteData.link : (siteData.link && Array.isArray(siteData.link.link_list) ? [siteData.link] : null); %>
