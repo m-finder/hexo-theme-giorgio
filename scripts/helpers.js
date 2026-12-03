@@ -37,8 +37,8 @@ hexo.extend.helper.register('giorgio_projects', function (content) {
   });
 });
 
-async function imageAttributes(content, gallery = false) {
-  const { resolve, relative, isAbsolute } = require('node:path');
+async function imageAttributes(content, gallery = false, sourceFile = '') {
+  const { dirname, resolve, relative, isAbsolute } = require('node:path');
   const { imageSizeFromFile } = require('image-size/fromFile');
   content = String(content || '');
   const images = await Promise.all(Array.from(content.matchAll(/<img\b[^>]*>/gi), async ([tag], index) => {
@@ -49,19 +49,40 @@ async function imageAttributes(content, gallery = false) {
       if (!/\sdecoding\s*=/i.test(tag)) attributes.push('decoding="async"');
     }
     const source = tag.match(/\ssrc\s*=\s*(["'])(.*?)\1/i);
-    if (source && /^\/(?!\/)/.test(source[2]) && !/\s(?:width|height)\s*=/i.test(tag)) {
+    const hasWidth = /\swidth\s*=/i.test(tag);
+    const hasHeight = /\sheight\s*=/i.test(tag);
+    if (source && (!hasWidth || !hasHeight)) {
       try {
         let pathname = decodeURIComponent(source[2].split(/[?#]/)[0]);
         const root = hexo.config.root || '/';
-        if (root !== '/' && pathname.startsWith(root)) pathname = '/' + pathname.slice(root.length);
-        const filename = resolve(hexo.source_dir, '.' + pathname);
+        let filename;
+        if (/^\/(?!\/)/.test(pathname)) {
+          if (root !== '/') {
+            const rootPath = '/' + root.replace(/^\/+|\/+$/g, '') + '/';
+            if (pathname.startsWith(rootPath)) pathname = '/' + pathname.slice(rootPath.length);
+          }
+          filename = resolve(hexo.source_dir, '.' + pathname);
+        } else if (!/^[a-z][a-z\d+.-]*:/i.test(pathname)) {
+          const sourceDir = sourceFile ? dirname(resolve(hexo.source_dir, sourceFile)) : hexo.source_dir;
+          filename = resolve(sourceDir, pathname);
+        }
+        if (!filename) return attributes.length ? tag.replace(/\s*\/?>$/, ` ${attributes.join(' ')}>`): tag;
         const localPath = relative(hexo.source_dir, filename);
         if (localPath && !localPath.startsWith('..') && !isAbsolute(localPath)) {
           const dimensions = await imageSizeFromFile(filename);
           const rotated = dimensions.orientation >= 5 && dimensions.orientation <= 8;
-          const width = rotated ? dimensions.height : dimensions.width;
-          const height = rotated ? dimensions.width : dimensions.height;
-          if (width > 0 && height > 0) attributes.push(`width="${width}"`, `height="${height}"`);
+          const imageWidth = rotated ? dimensions.height : dimensions.width;
+          const imageHeight = rotated ? dimensions.width : dimensions.height;
+          if (imageWidth > 0 && imageHeight > 0) {
+            const widthMatch = tag.match(/\swidth\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+)(?=\s|\/?>))/i);
+            const heightMatch = tag.match(/\sheight\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+)(?=\s|\/?>))/i);
+            const widthValue = widthMatch && (widthMatch[1] || widthMatch[2] || widthMatch[3]);
+            const heightValue = heightMatch && (heightMatch[1] || heightMatch[2] || heightMatch[3]);
+            const width = widthValue ? Number(widthValue) : heightValue ? Math.round(Number(heightValue) * imageWidth / imageHeight) : imageWidth;
+            const height = heightValue ? Number(heightValue) : widthValue ? Math.round(Number(widthValue) * imageHeight / imageWidth) : imageHeight;
+            if (!hasWidth) attributes.push(`width="${width}"`);
+            if (!hasHeight) attributes.push(`height="${height}"`);
+          }
         }
       } catch (_) {}
     }
@@ -75,7 +96,7 @@ hexo.extend.filter.register('after_post_render', async function (data) {
   const source = String(data.source || '').replace(/\\/g, '/');
   const gallery = source.startsWith('gallery/');
   if (gallery || source.startsWith('_posts/') || data.layout === 'post') {
-    data.content = await imageAttributes(data.content, gallery);
+    data.content = await imageAttributes(data.content, gallery, source);
   }
   return data;
 });

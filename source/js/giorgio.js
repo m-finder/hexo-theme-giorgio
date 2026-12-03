@@ -162,6 +162,7 @@
       if (recent.length > 3) recent.shift();
 
       const target = image.closest('.gallery-thumb') || image;
+      target.classList.add('photo-brush');
       target.style.setProperty('--brush-x', `${(brush % 4) * 100 / 3}%`);
       target.style.setProperty('--brush-y', brush < 4 ? '0%' : '100%');
       const sizeBrush = () => {
