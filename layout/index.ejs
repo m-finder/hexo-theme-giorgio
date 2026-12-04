@@ -2,7 +2,7 @@
 <main class="wrap home-main">
   <section class="home-profile home-profile--<%= ['left', 'center', 'right'].includes(theme.profile.align) ? theme.profile.align : 'center' %>" aria-label="站点介绍">
     <img class="home-avatar" src="<%= url_for(theme.profile.avatar) %>" alt="" width="84" height="84">
-    <h1><%= config.title %></h1>
+    <h1><button class="home-title-replay" type="button"><%= config.title %></button></h1>
     <% if (config.subtitle) { %><p class="home-subtitle"><%= config.subtitle %></p><% } %>
     <% if (config.description) { %><p class="home-description"><%= config.description %></p><% } %>
     <% if (theme.social && Object.keys(theme.social).length) { %>

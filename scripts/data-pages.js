@@ -33,7 +33,7 @@ hexo.extend.generator.register('giorgio-data-pages', function (locals) {
     pages.push({
       path: 'footprint/index.html',
       layout: 'footprints',
-      data: { path: 'footprint/index.html', layout: 'footprints', title: '足迹', comments: false, content: '' }
+      data: { path: 'footprint/index.html', layout: 'footprints', title: '足迹', comments: true, content: '' }
     });
   }
 

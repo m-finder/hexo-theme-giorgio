@@ -1,5 +1,5 @@
 <%- partial('_partial/head') %><%- partial('_partial/header') %>
-<main class="wrap inner-main page-main<%= page.path && page.path.replace(/^\//, '').startsWith('gallery/') ? ' gallery-page' : (page.path && page.path.replace(/^\//, '').startsWith('projects/') ? ' projects-page' : (page.path && page.path.replace(/^\//, '').startsWith('about/') ? ' about-page' : '')) %>"><header class="page-heading"><h1><%= page.title || config.title %></h1></header>
+<main class="wrap inner-main page-main<%= page.path && page.path.replace(/^\//, '').startsWith('gallery/') ? (' gallery-page' + (/^\/?gallery\/(?:index\.html)?$/.test(page.path) ? ' album-index' : '')) : (page.path && page.path.replace(/^\//, '').startsWith('projects/') ? ' projects-page' : (page.path && page.path.replace(/^\//, '').startsWith('about/') ? ' about-page' : '')) %>"><header class="page-heading"><h1><%= page.title || config.title %></h1></header>
 <% const p = (page.path || '').replace(/^\//, '').replace(/index\.html$/, '').replace(/\/$/, ''); const siteData = site.data || {}; %>
 <% const albums = siteData.gallery && Array.isArray(siteData.gallery.albums) ? siteData.gallery.albums : (Array.isArray(page.albums) ? page.albums : (page.gallery && Array.isArray(page.gallery.albums) ? page.gallery.albums : null)); %>
 <% const linkGroups = Array.isArray(siteData.link) ? siteData.link : (siteData.link && Array.isArray(siteData.link.link_list) ? [siteData.link] : null); %>
@@ -8,7 +8,7 @@
 <% if (p === 'projects') { %>
   <%- partial('_partial/projects') %>
 <% } else if (p === 'gallery' && albums !== null) { %>
-  <div class="album-grid"><% albums.forEach(function(album) { %><a class="album-card" href="<%= url_for(album.path || album.url || '/gallery/') %>"><% if (album.cover || album.image) { %><img src="<%= url_for(album.cover || album.image) %>" alt="<%= album.title || album.name || '' %>" loading="lazy"><% } %><div><strong><%= album.title || album.name || '相册' %></strong><span><%= album.description || album.desc || '' %> ↗</span></div></a><% }); %></div>
+  <%- partial('_partial/albums', { albums: albums }) %>
 <% } else if (/^shuo(?:\/page\/\d+)?$/.test(p) && siteData.shuoshuo && siteData.shuoshuo.entries) { %>
   <% const configured = Number(theme.shuoshuo && theme.shuoshuo.per_page); const perPage = Number.isInteger(configured) && configured > 0 ? configured : 20; const entries = siteData.shuoshuo.entries.slice().reverse(); const total = Math.max(1, Math.ceil(entries.length / perPage)); const current = Math.min(total, Math.max(1, Number(page.shuo_current) || Number((p.match(/\/page\/(\d+)$/) || [])[1]) || 1)); %>
   <div class="shuo-list"><% entries.slice((current - 1) * perPage, current * perPage).forEach(function(item) { %><article class="shuo-card"><div class="shuo-meta"><img src="<%= siteData.shuoshuo.avatar || url_for(theme.profile.avatar) %>" alt="" loading="lazy"><strong><%= item.author || siteData.shuoshuo.author || config.author %></strong><time datetime="<%= giorgio_shuo_datetime(item.date) %>"><%= giorgio_shuo_date(item.date) %></time></div><div class="prose"><%- giorgio_markdown(item.content) %></div></article><% }); %></div>
