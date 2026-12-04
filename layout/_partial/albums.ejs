@@ -13,7 +13,7 @@ const cards = albums.map(function(album) {
   <% cards.forEach(function(album, index) { %>
   <a class="album-card" href="<%= url_for(album.path) %>" aria-label="<%= [album.title, album.description, album.count !== null ? album.count + ' 张照片' : ''].filter(Boolean).join('，') %>">
     <span class="album-cover-main photo-brush" style="--brush-x:<%= (index % 4) * 100 / 3 %>%;--brush-y:<%= index % 8 < 4 ? '0%' : '100%' %>">
-      <% if (album.cover) { %><img src="<%= url_for(album.cover) %>" alt="" loading="lazy" decoding="async"><% } %>
+      <% if (album.cover) { %><img src="<%= url_for(album.cover) %>" alt="" loading="<%= index < 2 ? 'eager' : 'lazy' %>" fetchpriority="<%= index < 2 ? 'high' : 'auto' %>" decoding="async"><% } %>
       <span class="gallery-caption album-caption" aria-hidden="true"><span class="gallery-caption-text">
         <strong class="album-title"><%= album.title %></strong>
         <% if (album.description) { %><span class="album-description"><%= album.description %></span><% } %>
