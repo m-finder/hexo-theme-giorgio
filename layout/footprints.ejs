@@ -19,7 +19,7 @@
     const dateRange = parseDateRange(item.date);
     const hasCoordinates = typeof item.longitude === 'number' && Number.isFinite(item.longitude) && Math.abs(item.longitude) <= 180 && typeof item.latitude === 'number' && Number.isFinite(item.latitude) && Math.abs(item.latitude) <= 90;
     return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, place: item.place.trim(), city: String(item.city || '').trim(), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || '')};
-  }).sort(function(a, b) { return b.date_start.localeCompare(a.date_start); });
+  }).sort(function(a, b) { return a.date_start.localeCompare(b.date_start); });
   const years = [...new Set(entries.map(function(item) { return item.date_start.slice(0, 4); }))];
   const cities = new Set(entries.map(function(item) { return item.city; }).filter(Boolean));
   const mapConfig = {key: String(theme.footprints && theme.footprints.key || '').trim(), securityJsCode: String(theme.footprints && theme.footprints.security_js_code || '').trim()};
@@ -43,6 +43,7 @@
     <aside class="footprints-timeline" data-footprints-timeline aria-label="足迹时间线">
       <header class="footprints-timeline-heading">
         <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>时间线</h2>
+        <button type="button" data-footprints-play aria-pressed="false" aria-label="播放足迹" title="播放足迹" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="footprints-play-icon" d="m9 5 10 7-10 7V5Z"/><path class="footprints-pause-icon" d="M9 5v14m6-14v14"/></svg></button>
         <button type="button" data-footprints-toggle aria-expanded="true" aria-controls="footprints-timeline-list" aria-label="收起时间线" title="收起时间线" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
       </header>
       <div class="footprints-timeline-scroll" id="footprints-timeline-list" data-footprints-timeline-scroll tabindex="0" aria-label="按年份浏览足迹">
