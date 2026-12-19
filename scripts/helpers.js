@@ -31,9 +31,11 @@ hexo.extend.helper.register('giorgio_projects', function (content) {
     const start = heading.index + heading[0].length;
     const end = index + 1 < headings.length ? headings[index + 1].index : html.length;
     let body = html.slice(start, end).trim();
-    const image = body.match(/<p>\s*<img\b[^>]*>\s*<\/p>/i);
-    if (image) body = body.replace(image[0], '').trim();
-    return { heading: heading[0], image: image ? image[0] : '', content: body };
+    const imageBlock = body.match(/<p\b[^>]*>\s*(?:<a\b[^>]*>\s*)?<img\b[^>]*>(?:\s*<\/a>)?\s*<\/p>/i);
+    const imageTag = body.match(/<img\b[^>]*>/i);
+    const image = imageTag ? (imageBlock && imageBlock.index <= imageTag.index ? imageBlock[0] : imageTag[0]) : '';
+    if (image) body = body.replace(image, '').replace(/<p\b[^>]*>\s*(?:<a\b[^>]*>\s*<\/a>\s*)?<\/p>/gi, '').trim();
+    return { heading: heading[0], image, content: body };
   });
 });
 
