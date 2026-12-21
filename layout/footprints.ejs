@@ -13,14 +13,16 @@
     if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || startDate.toISOString().slice(0, 10) !== start || endDate.toISOString().slice(0, 10) !== end || end < start) return null;
     return {start: start, end: end};
   };
+  const parseNames = function(value) {
+    return (Array.isArray(value) ? value : []).map(function(name) { return String(name || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim(); }).filter(Boolean);
+  };
   const entries = (Array.isArray(footprintData.entries) ? footprintData.entries : []).filter(function(item) {
-    return item && parseDateRange(item.date) && typeof item.place === 'string' && item.place.trim();
+    return item && parseDateRange(item.date) && typeof item.province === 'string' && item.province.trim();
   }).map(function(item) {
     const dateRange = parseDateRange(item.date);
     const hasCoordinates = typeof item.longitude === 'number' && Number.isFinite(item.longitude) && Math.abs(item.longitude) <= 180 && typeof item.latitude === 'number' && Number.isFinite(item.latitude) && Math.abs(item.latitude) <= 90;
-    const rawImages = Array.isArray(item.images) ? item.images : (typeof item.images === 'string' && item.images.trim() ? [item.images] : []);
-    const images = rawImages.map(function(image) { return String(image || '').trim(); }).filter(Boolean);
-    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, place: item.place.trim(), city: String(item.city || '').trim(), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || ''), images: images};
+    const images = (Array.isArray(item.images) ? item.images : []).map(function(image) { return String(image || '').trim(); }).filter(Boolean);
+    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, province: item.province.trim(), city: String(item.city || '').trim(), district: parseNames(item.district), spots: parseNames(item.spots), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || ''), images: images};
   }).sort(function(a, b) { return a.date_start.localeCompare(b.date_start); });
   const years = [...new Set(entries.map(function(item) { return item.date_start.slice(0, 4); }))];
   const cities = new Set(entries.map(function(item) { return item.city; }).filter(Boolean));
@@ -55,7 +57,11 @@
             <% entries.forEach(function(entry, index) { if (entry.date_start.slice(0, 4) !== year) return; %>
             <li><button type="button" class="footprints-timeline-entry" data-footprint-index="<%= index %>" aria-pressed="false">
               <time datetime="<%= entry.date_start %>"><%= entry.date_start === entry.date_end ? entry.date_start.slice(5).replace('-', '.') : entry.date.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$1.$2.$3') %></time>
-              <span class="footprints-timeline-place"><%= [entry.place, entry.city !== entry.place ? entry.city : ''].filter(Boolean).join(' · ') %></span>
+              <span class="footprints-timeline-location">
+                <span class="footprints-timeline-place"><%= [entry.province, entry.city !== entry.province ? entry.city : ''].filter(Boolean).join(' · ') %></span>
+                <% if (entry.district.length) { %><span class="footprints-timeline-districts"><span class="footprints-timeline-district-label">区县</span><% entry.district.forEach(function(district) { %><span><%= district %></span><% }); %></span><% } %>
+                <% if (entry.spots.length) { %><span class="footprints-timeline-spots"><span>地点</span><% entry.spots.forEach(function(spot) { %><span><%= spot %></span><% }); %></span><% } %>
+              </span>
               <% if (entry.type) { %><span class="footprints-timeline-type"><%= entry.type %></span><% } %>
               <% if (entry.description) { %><span class="footprints-timeline-description"><%= entry.description %></span><% } %>
             </button></li>
