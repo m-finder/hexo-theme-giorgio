@@ -22,7 +22,7 @@
     const dateRange = parseDateRange(item.date);
     const hasCoordinates = typeof item.longitude === 'number' && Number.isFinite(item.longitude) && Math.abs(item.longitude) <= 180 && typeof item.latitude === 'number' && Number.isFinite(item.latitude) && Math.abs(item.latitude) <= 90;
     const images = (Array.isArray(item.images) ? item.images : []).map(function(image) { return String(image || '').trim(); }).filter(Boolean);
-    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, province: item.province.trim(), city: String(item.city || '').trim(), district: parseNames(item.district), spots: parseNames(item.spots), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || ''), images: images};
+    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, province: item.province.trim(), city: String(item.city || '').trim(), district: parseNames(item.district), spots: parseNames(item.spots), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || ''), images: images, image_preview: images.length ? url_for(giorgio_footprint_preview(images[0])) : ''};
   }).sort(function(a, b) { return a.date_start.localeCompare(b.date_start); });
   const years = [...new Set(entries.map(function(item) { return item.date_start.slice(0, 4); }))];
   const cities = new Set(entries.map(function(item) { return item.city; }).filter(Boolean));
