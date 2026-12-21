@@ -18,7 +18,9 @@
   }).map(function(item) {
     const dateRange = parseDateRange(item.date);
     const hasCoordinates = typeof item.longitude === 'number' && Number.isFinite(item.longitude) && Math.abs(item.longitude) <= 180 && typeof item.latitude === 'number' && Number.isFinite(item.latitude) && Math.abs(item.latitude) <= 90;
-    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, place: item.place.trim(), city: String(item.city || '').trim(), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || '')};
+    const rawImages = Array.isArray(item.images) ? item.images : (typeof item.images === 'string' && item.images.trim() ? [item.images] : []);
+    const images = rawImages.map(function(image) { return String(image || '').trim(); }).filter(Boolean);
+    return {date: String(item.date).trim(), date_start: dateRange.start, date_end: dateRange.end, place: item.place.trim(), city: String(item.city || '').trim(), type: typeof item.type === 'string' ? item.type.trim() : '', longitude: hasCoordinates ? item.longitude : null, latitude: hasCoordinates ? item.latitude : null, description: String(item.description || ''), images: images};
   }).sort(function(a, b) { return a.date_start.localeCompare(b.date_start); });
   const years = [...new Set(entries.map(function(item) { return item.date_start.slice(0, 4); }))];
   const cities = new Set(entries.map(function(item) { return item.city; }).filter(Boolean));
