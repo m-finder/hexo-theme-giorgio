@@ -58,9 +58,8 @@
             <li><button type="button" class="footprints-timeline-entry" data-footprint-index="<%= index %>" aria-pressed="false">
               <time datetime="<%= entry.date_start %>"><%= entry.date_start === entry.date_end ? entry.date_start.slice(5).replace('-', '.') : entry.date.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$1.$2.$3') %></time>
               <span class="footprints-timeline-location">
-                <span class="footprints-timeline-place"><%= [entry.province, entry.city !== entry.province ? entry.city : ''].filter(Boolean).join(' · ') %></span>
-                <% if (entry.district.length) { %><span class="footprints-timeline-districts"><span class="footprints-timeline-district-label">区县</span><% entry.district.forEach(function(district) { %><span><%= district %></span><% }); %></span><% } %>
-                <% if (entry.spots.length) { %><span class="footprints-timeline-spots"><span>地点</span><% entry.spots.forEach(function(spot) { %><span><%= spot %></span><% }); %></span><% } %>
+                <span class="footprints-timeline-place"><%= [entry.province, entry.city !== entry.province ? entry.city : '', ...entry.district].filter(Boolean).join(' · ') %></span>
+                <% if (entry.spots.length) { %><span class="footprints-timeline-spots"><% entry.spots.forEach(function(spot) { %><span><%= spot %></span><% }); %></span><% } %>
               </span>
               <% if (entry.type) { %><span class="footprints-timeline-type"><%= entry.type %></span><% } %>
               <% if (entry.description) { %><span class="footprints-timeline-description"><%= entry.description %></span><% } %>
