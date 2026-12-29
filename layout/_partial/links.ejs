@@ -1,0 +1,19 @@
+<%- partial('_partial/link-info') %>
+<% if (page.content) { %><div class="prose"><%- page.content %></div><% } %>
+<% items.forEach(function(group) { const description = group.class_desc || group.signature; %>
+  <% if (group.class_name || description) { %>
+    <header class="friend-group-heading">
+      <h2><%= group.class_name || '友情链接' %></h2>
+      <% if (description) { %><p><%= description %></p><% } %>
+    </header>
+  <% } %>
+  <div class="links-grid">
+    <% (group.link_list || []).forEach(function(link) { const signature = link.descr || link.description || link.signature || ''; %>
+      <a class="friend-card" href="<%= link.url || link.link %>" title="<%= signature %>" target="_blank" rel="noopener noreferrer">
+        <%- partial('_partial/avatar', { name: link.name, src: link.avatar }) %>
+        <div><strong><%= link.name %></strong><span><%= signature %></span></div>
+        <b aria-hidden="true">↗</b>
+      </a>
+    <% }); %>
+  </div>
+<% }); %>

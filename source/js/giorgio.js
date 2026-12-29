@@ -670,7 +670,7 @@
       if (brush) brush.replaceWith(brush.cloneNode(true));
     }, { signal: pageSignal });
     if (!motionPreference.matches && 'IntersectionObserver' in window) {
-      const revealItems = Array.from(document.querySelectorAll('.home-profile, .home-search, .home-category, .home-posts, .post-row, .article-header, .prose > *, .taxonomy-card, .taxonomy-tag, .timeline-entry, .friend-card, .project-card'));
+      const revealItems = Array.from(document.querySelectorAll('.home-profile, .home-search, .home-category, .home-posts, .post-row, .article-header, .prose > *, .taxonomy-card, .taxonomy-tag, .timeline-entry, .project-card'));
       if (revealItems.length) {
         const isHome = !!document.querySelector('.home-main');
         const revealObserver = new IntersectionObserver(entries => {
@@ -692,7 +692,7 @@
       }
     }
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !motionPreference.matches) {
-      document.querySelectorAll('.timeline-card, .friend-card, .project-card, .taxonomy-card').forEach(card => {
+      document.querySelectorAll('.timeline-card, .project-card, .taxonomy-card').forEach(card => {
         card.classList.add('tilt-card');
         card.addEventListener('pointermove', event => {
           const bounds = card.getBoundingClientRect();
@@ -807,7 +807,6 @@
   }
 
   const albums = document.querySelector('.album-grid');
-  if (albums) initMasonry(albums, Array.from(albums.querySelectorAll('.album-card')), pageSignal);
 
   const gallery = document.querySelector('.gallery-content, .article-main article .prose, .footprints-page');
   const lightbox = document.getElementById('lightbox');
