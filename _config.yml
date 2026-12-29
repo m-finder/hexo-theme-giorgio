@@ -51,7 +51,7 @@ appearance:
   mode: auto
   cursor_glow: true
   particles:
-    default: green
+    default: blue
     palette:
       - {name: green, label: 绿色, from: '#22a879', to: '#78d6a0'}
       - {name: blue, label: 蓝色, from: '#2468d8', to: '#8ab4f8'}
